@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multifamily KPI Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a2340;
+    --navy-light: #2d3a5a;
+    --white: #ffffff;
+    --gray-50: #f8f9fb;
+    --gray-100: #f0f2f5;
+    --gray-200: #e2e6ed;
+    --gray-400: #9aa3b2;
+    --gray-600: #5a6478;
+    --green: #22c55e;
+    --green-light: #dcfce7;
+    --amber: #f59e0b;
+    --amber-light: #fef3c7;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --blue: #3b82f6;
+    --blue-light: #dbeafe;
+    --purple: #8b5cf6;
+    --purple-light: #ede9fe;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-50);
+    color: var(--navy);
+    min-height: 100vh;
+  }
+
+  /* TOP NAV */
+  .topnav {
+    background: var(--navy);
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(26,35,64,0.18);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: white;
+    letter-spacing: 0.01em;
+  }
+
+  .nav-logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+
+  .nav-logo span { color: #93c5fd; }
+
+  .nav-spacer { flex: 1; }
+
+  .nav-property-select {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    min-width: 180px;
+  }
+
+  .nav-property-select option { background: var(--navy); color: white; }
+
+  .nav-badge {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  /* TAB NAV */
+  .tabnav {
+    background: white;
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-600);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .tab:hover { color: var(--navy); }
+
+  .tab.active {
+    color: var(--navy);
+    border-bottom-color: var(--navy);
+    font-weight: 600;
+  }
+
+  .tab-count {
+    background: var(--red);
+    color: white;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .tab-count.green { background: var(--green); }
+  .tab-count.amber { background: var(--amber); }
+  .tab-count.blue { background: var(--blue); }
+  .tab-count.zero { background: var(--gray-200); color: var(--gray-600); }
+
+  /* MAIN CONTENT */
+  .main { padding: 28px 24px; max-width: 1400px; margin: 0 auto; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--navy); }
+  .section-sub { font-size: 12px; color: var(--gray-400); margin-top: 3px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .btn-outline {
+    background: white;
+    border: 1px solid var(--gray-200);
+    color: var(--navy);
+  }
+
+  .btn-outline:hover { background: var(--gray-50); border-color: var(--gray-400); }
+
+  .btn-primary {
+    background: var(--navy);
+    color: white;
+  }
+
+  .btn-primary:hover { background: var(--navy-light); }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .kpi-card {
+    background: white;
+    border-radius: 12px;
+    padding: 18px 20px 16px;
+    border: 1px solid var(--gray-200);
+    transition: box-shadow 0.2s;
+  }
+
+  .kpi-card:hover { box-shadow: 0 4px 16px rgba(26,35,64,0.08); }
+
+  .kpi-icon { font-size: 20px; margin-bottom: 10px; }
+
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 6px;
+  }
+
+  .kpi-bar {
+    height: 2px;
+    border-radius: 2px;
+    width: 32px;
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .kpi-value.red { color: var(--red); }
+  .kpi-value.green { color: var(--green); }
+
+  .kpi-sub { font-size: 12px; color: var(--gray-400); }
+
+  /* CHART CARD */
+  .chart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px 24px;
+    border: 1px solid var(--gray-200);
+    margin-bottom: 20px;
+  }
+
+  .chart-title { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .chart-sub { font-size: 12px; color: var(--gray-400); margin-bottom: 18px; }
+
+  /* PROPERTIES TABLE */
+  .properties-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--gray-200);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .card-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .card-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+
+  .search-input {
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    min-width: 200px;
+    color: var(--navy);
+  }
+
+  .search-input:focus { border-color: var(--blue); }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    padding: 10px 22px;
+    text-align: left;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  td {
+    padding: 13px 22px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--gray-100);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--gray-50); }
+
+  .prop-name { font-weight: 600; color: var(--navy); font-size: 13px; }
+  .prop-addr { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-green { background: var(--green-light); color: #166534; }
+  .badge-red { background: var(--red-light); color: #991b1b; }
+  .badge-amber { background: var(--amber-light); color: #92400e; }
+  .badge-blue { background: var(--blue-light); color: #1d4ed8; }
+  .badge-gray { background: var(--gray-100); color: var(--gray-600); }
+
+  .units-pill {
+    background: var(--gray-100);
+    color: var(--gray-600);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+  }
+
+  /* TABS content */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* RENT COLLECTION TAB */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+  .form-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--gray-200);
+    padding: 22px 24px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--gray-600); margin-bottom: 5px; }
+
+  select, input[type="text"], input[type="number"], input[type="date"], input[type="month"] {
+    width: 100%;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--navy);
+    outline: none;
+    background: white;
+    transition: border-color 0.15s;
+  }
+
+  select:focus, input:focus { border-color: var(--blue); }
+
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+
+  /* DELINQUENCY */
+  .delinq-row td:nth-child(5) { color: var(--red); font-weight: 600; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--gray-400);
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 14px; }
+  .empty-title { font-size: 15px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; }
+
+  /* SUMMARY BAR */
+  .summary-bar {
+    display: flex;
+    gap: 24px;
+    padding: 14px 22px;
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-100);
+    font-size: 12px;
+    color: var(--gray-600);
+  }
+
+  .summary-bar strong { color: var(--navy); }
+
+  /* SPARKLINE (simple CSS bar chart) */
+  .mini-chart { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
+  .mini-bar {
+    flex: 1;
+    background: linear-gradient(180deg, #3b82f6, #6366f1);
+    border-radius: 3px 3px 0 0;
+    min-height: 4px;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .mini-bar:hover { opacity: 1; }
+
+  /* ACTIVITY LOG */
+  .activity-list { padding: 0 22px; }
+  .activity-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--gray-100);
+    align-items: flex-start;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  .activity-dot.green { background: var(--green); }
+  .activity-dot.red { background: var(--red); }
+  .activity-dot.amber { background: var(--amber); }
+
+  .activity-text { font-size: 13px; color: var(--navy); }
+  .activity-time { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: relative;
+    cursor: help;
+  }
+
+  .tooltip:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy);
+    color: white;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    z-index: 99;
+    pointer-events: none;
+  }
+
+  /* Rent Roll Table */
+  .rr-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: 3px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #6366f1);
+    border-radius: 3px;
+  }
+
+  .progress-fill.green { background: linear-gradient(90deg, #22c55e, #16a34a); }
+  .progress-fill.amber { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .progress-fill.red { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+  /* NOTES */
+  .notes-toggle {
+    font-size: 11px;
+    color: var(--blue);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    padding: 2px 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .notes-toggle:hover { text-decoration: underline; }
+
+  .notes-panel {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    display: none;
+    animation: fadeIn 0.15s ease;
+  }
+
+  .notes-panel.open { display: block; }
+
+  .notes-entry {
+    font-size: 12px;
+    color: var(--navy);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .notes-entry:last-of-type { border-bottom: none; }
+
+  .notes-timestamp {
+    font-size: 10px;
+    color: var(--gray-400);
+    white-space: nowrap;
+    margin-top: 2px;
+    min-width: 80px;
+  }
+
+  .notes-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .notes-input-row input {
+    flex: 1;
+    padding: 6px 10px;
+    font-size: 12px;
+    border: 1px solid var(--gray-200);
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+
+  .notes-input-row input:focus { border-color: var(--blue); }
+
+  .notes-input-row button {
+    padding: 6px 14px;
+    font-size: 12px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* WEEKLY BADGE */
+  .badge-weekly {
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  /* EXPORT MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.15s ease;
+  }
+
+  .modal {
+    background: white;
+    border-radius: 14px;
+    padding: 28px 30px;
+    width: 420px;
+    max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+
+  .modal-title { font-size: 16px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .modal-sub { font-size: 12px; color: var(--gray-600); margin-bottom: 20px; }
+
+  .export-option {
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .export-option:hover { border-color: var(--blue); background: var(--blue-light); }
+
+  .export-icon { font-size: 22px; }
+  .export-label { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .export-desc { font-size: 11px; color: var(--gray-600); margin-top: 2px; }
+
+  .modal-close {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--gray-600);
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  .modal-close:hover { background: var(--gray-50); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gray-400); }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .tab-content.active { animation: fadeIn 0.2s ease; }
+  @keyframes countUp { from { opacity: 0; } to { opacity: 1; } }
+  .kpi-value { animation: countUp 0.4s ease; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🏢</div>
+    Multifamily <span>&nbsp;KPI Tracker</span>
+  </div>
+  <div class="nav-spacer"></div>
+  <select class="nav-property-select" id="globalPropertyFilter" onchange="applyGlobalFilter()">
+    <option value="all">All Properties</option>
+    <option>Ashley Lofts</option>
+    <option>Huntington Forest</option>
+    <option>McDuff Landings</option>
+    <option>Morgan's Walk Townhomes</option>
+    <option>Nineteen-24</option>
+    <option>The Grand Oaks</option>
+    <option>The Haven at Parkside</option>
+    <option>The Herschel</option>
+    <option>The Villas at Jax Beach</option>
+    <option>The Villas at Willowbranch</option>
+    <option>Tidewater at Atlantic Beach</option>
+    <option>Vernon Terrace</option>
+    <option>Verus Square</option>
+    <option>Yellow Pine Townhomes</option>
+  </select>
+  <div class="nav-badge" id="lastUpdated">Last updated: —</div>
+</nav>
+
+<!-- TAB NAV -->
+<div class="tabnav">
+  <div class="tab active" onclick="switchTab('overview', this)">📊 Overview</div>
+  <div class="tab" onclick="switchTab('rent', this)">💰 Rent Collection <span class="tab-count zero" id="rentCount">0</span></div>
+  <div class="tab" onclick="switchTab('delinquency', this)">⚠️ Delinquencies <span class="tab-count zero" id="delinqCount">0</span></div>
+  <div class="tab" onclick="switchTab('renewals', this)">🔄 Renewals <span class="tab-count zero" id="renewCount">0</span></div>
+  <div class="tab" onclick="switchTab('rentroll', this)">📋 Rent Roll <span class="tab-count blue" id="rrCount">14</span></div>
+  <div class="tab" onclick="switchTab('activity', this)">🗒 Activity Log</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ======= OVERVIEW TAB ======= -->
+  <div class="tab-content active" id="tab-overview">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Portfolio Overview</div>
+        <div class="section-sub" id="overviewSub">Showing all 14 properties • 661 total units • Jacksonville, FL Metro</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-outline" onclick="exportData()">↓ Export All</button>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-label">Collection Rate</div>
+        <div class="kpi-bar" style="background:#3b82f6;"></div>
+        <div class="kpi-value" id="kpiCollection">—</div>
+        <div class="kpi-sub" id="kpiCollectionSub">No collection data yet</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🏠</div>
+        <div class="kpi-label">Occupancy</div>
+        <div class="kpi-bar" style="background:#22c55e;"></div>
+        <div class="kpi-value" id="kpiOccupancy">—</div>
+        <div class="kpi-sub" id="kpiOccupancySub">No occupancy data yet</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">⚠️</div>
+        <div class="kpi-label">Delinquency $</div>
+        <div class="kpi-bar" style="background:#ef4444;"></div>
+        <div class="kpi-value red" id="kpiDelinq">$0</div>
+        <div class="kpi-sub" id="kpiDelinqSub">0 active delinquencies</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🔄</div>
+        <div class="kpi-label">Renewal Rate</div>
+        <div class="kpi-bar" style="background:#f59e0b;"></div>
+        <div class="kpi-value" id="kpiRenewal">—</div>
+        <div class="kpi-sub" id="kpiRenewalSub">No renewal data yet</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🏢</div>
+        <div class="kpi-label">Total Units</div>
+        <div class="kpi-bar" style="background:#6366f1;"></div>
+        <div class="kpi-value" id="kpiUnits">661</div>
+        <div class="kpi-sub">Across 14 properties</div>
+      </div>
+    </div>
+
+    <!-- PORTFOLIO CHART -->
+    <div class="chart-card">
+      <div class="chart-title">Units by Property</div>
+      <div class="chart-sub">Portfolio distribution across Jacksonville metro</div>
+      <div id="portfolioChart" style="display:flex;align-items:flex-end;gap:6px;height:80px;margin-top:4px;"></div>
+      <div id="portfolioLabels" style="display:flex;gap:6px;margin-top:6px;overflow-x:auto;padding-bottom:2px;"></div>
+    </div>
+
+    <!-- PROPERTY TABLE -->
+    <div class="properties-card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">All Properties</div>
+          <div class="card-sub">14 multifamily communities · Jacksonville, FL metro</div>
+        </div>
+        <input class="search-input" type="text" placeholder="🔍 Search properties…" oninput="filterTable(this.value)">
+      </div>
+      <table id="propertyTable">
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Units</th>
+            <th>Vacant</th>
+            <th>Type</th>
+            <th>Collection</th>
+            <th>Delinquency</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="propertyTableBody"></tbody>
+      </table>
+      <div class="summary-bar">
+        <span>Total: <strong id="totalUnitsBar">652 units</strong></span>
+        <span>Properties: <strong>14</strong></span>
+        <span>Vacant: <strong id="vacantBar">—</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= RENT COLLECTION TAB ======= -->
+  <div class="tab-content" id="tab-rent">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Rent Collection</div>
+        <div class="section-sub">Track monthly rent payments by property</div>
+      </div>
+      <button class="btn btn-primary" onclick="showRentForm()">+ Add Entry</button>
+    </div>
+
+    <div class="two-col" id="rentFormWrapper" style="display:none;">
+      <div class="form-card">
+        <div class="card-title" style="margin-bottom:16px;">Log Rent Collection</div>
+        <div class="form-row">
+          <div>
+            <label>Property</label>
+            <select id="rcProperty">
+              <option value="">Select property…</option>
+              <option>Ashley Lofts</option>
+              <option>Huntington Forest</option>
+              <option>McDuff Landings</option>
+              <option>Morgan's Walk Townhomes</option>
+              <option>Nineteen-24</option>
+              <option>The Grand Oaks</option>
+              <option>The Haven at Parkside</option>
+              <option>The Herschel</option>
+              <option>The Villas at Jax Beach</option>
+              <option>The Villas at Willowbranch</option>
+              <option>Tidewater at Atlantic Beach</option>
+              <option>Vernon Terrace</option>
+              <option>Verus Square</option>
+              <option>Yellow Pine Townhomes</option>
+            </select>
+          </div>
+          <div>
+            <label>Month</label>
+            <input type="month" id="rcMonth">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Total Charges ($)</label>
+            <input type="number" id="rcCharges" placeholder="0.00" min="0" step="0.01">
+          </div>
+          <div>
+            <label>Amount Collected ($)</label>
+            <input type="number" id="rcCollected" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Units Paying</label>
+            <input type="number" id="rcUnitsPaying" placeholder="0" min="0">
+          </div>
+          <div>
+            <label>Notes</label>
+            <input type="text" id="rcNotes" placeholder="Optional notes…">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-outline" onclick="document.getElementById('rentFormWrapper').style.display='none'">Cancel</button>
+          <button class="btn btn-primary" onclick="saveRentEntry()">Save Entry</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="properties-card">
+      <div class="card-header">
+        <div class="card-title">Collection Entries</div>
+      </div>
+      <div id="rentEntriesContainer">
+        <div class="empty-state">
+          <div class="empty-icon">💰</div>
+          <div class="empty-title">No rent entries yet</div>
+          <div class="empty-sub">Click "+ Add Entry" to log your first collection</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= DELINQUENCY TAB ======= -->
+  <div class="tab-content" id="tab-delinquency">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Delinquencies</div>
+        <div class="section-sub">Track past-due balances across your portfolio</div>
+      </div>
+      <button class="btn btn-primary" onclick="showDelinqForm()">+ Add Delinquency</button>
+    </div>
+
+    <div id="delinqFormWrapper" style="display:none; margin-bottom:20px;">
+      <div class="form-card">
+        <div class="card-title" style="margin-bottom:16px;">Log Delinquency</div>
+        <div class="form-row">
+          <div>
+            <label>Property</label>
+            <select id="dqProperty">
+              <option value="">Select property…</option>
+              <option>Ashley Lofts</option><option>Huntington Forest</option><option>McDuff Landings</option>
+              <option>Morgan's Walk Townhomes</option><option>Nineteen-24</option><option>The Grand Oaks</option>
+              <option>The Haven at Parkside</option><option>The Herschel</option><option>The Villas at Jax Beach</option>
+              <option>The Villas at Willowbranch</option><option>Tidewater at Atlantic Beach</option>
+              <option>Vernon Terrace</option><option>Verus Square</option><option>Yellow Pine Townhomes</option>
+            </select>
+          </div>
+          <div>
+            <label>Unit #</label>
+            <input type="text" id="dqUnit" placeholder="e.g. 101">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Resident Name</label>
+            <input type="text" id="dqResident" placeholder="Full name">
+          </div>
+          <div>
+            <label>Amount Owed ($)</label>
+            <input type="number" id="dqAmount" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Days Past Due</label>
+            <input type="number" id="dqDays" placeholder="0" min="0">
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="dqStatus">
+              <option>Notice Sent</option>
+              <option>Payment Plan</option>
+              <option>Eviction Filed</option>
+              <option>Court Date Set</option>
+              <option>Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-outline" onclick="document.getElementById('delinqFormWrapper').style.display='none'">Cancel</button>
+          <button class="btn btn-primary" onclick="saveDelinqEntry()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="properties-card">
+      <div class="card-header"><div class="card-title">Active Delinquencies</div></div>
+      <div id="delinqContainer">
+        <div class="empty-state">
+          <div class="empty-icon">✅</div>
+          <div class="empty-title">No delinquencies logged</div>
+          <div class="empty-sub">Great news! Add records above if any arise</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= RENEWALS TAB ======= -->
+  <div class="tab-content" id="tab-renewals">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Lease Renewals</div>
+        <div class="section-sub">Track upcoming expirations and renewal decisions</div>
+      </div>
+      <button class="btn btn-primary" onclick="showRenewalForm()">+ Add Renewal</button>
+    </div>
+
+    <div id="renewalFormWrapper" style="display:none; margin-bottom:20px;">
+      <div class="form-card">
+        <div class="card-title" style="margin-bottom:16px;">Log Renewal</div>
+        <div class="form-row">
+          <div>
+            <label>Property</label>
+            <select id="rnProperty">
+              <option value="">Select property…</option>
+              <option>Ashley Lofts</option><option>Huntington Forest</option><option>McDuff Landings</option>
+              <option>Morgan's Walk Townhomes</option><option>Nineteen-24</option><option>The Grand Oaks</option>
+              <option>The Haven at Parkside</option><option>The Herschel</option><option>The Villas at Jax Beach</option>
+              <option>The Villas at Willowbranch</option><option>Tidewater at Atlantic Beach</option>
+              <option>Vernon Terrace</option><option>Verus Square</option><option>Yellow Pine Townhomes</option>
+            </select>
+          </div>
+          <div>
+            <label>Unit #</label>
+            <input type="text" id="rnUnit" placeholder="e.g. 204">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Resident Name</label>
+            <input type="text" id="rnResident">
+          </div>
+          <div>
+            <label>Lease Expiration</label>
+            <input type="date" id="rnExpiry">
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Current Rent ($)</label>
+            <input type="number" id="rnCurrentRent" placeholder="0.00">
+          </div>
+          <div>
+            <label>Decision</label>
+            <select id="rnDecision">
+              <option>Pending</option>
+              <option>Renewing</option>
+              <option>Not Renewing</option>
+              <option>Notice to Vacate</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-outline" onclick="document.getElementById('renewalFormWrapper').style.display='none'">Cancel</button>
+          <button class="btn btn-primary" onclick="saveRenewal()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="properties-card">
+      <div class="card-header"><div class="card-title">Renewal Tracker</div></div>
+      <div id="renewalContainer">
+        <div class="empty-state">
+          <div class="empty-icon">🔄</div>
+          <div class="empty-title">No renewals tracked yet</div>
+          <div class="empty-sub">Add renewal records to start tracking lease decisions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= RENT ROLL TAB ======= -->
+  <div class="tab-content" id="tab-rentroll">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Rent Roll</div>
+        <div class="section-sub">Complete unit inventory across all properties</div>
+      </div>
+      <input class="search-input" type="text" placeholder="🔍 Search properties…" oninput="filterRentRoll(this.value)">
+    </div>
+
+    <div class="properties-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Address</th>
+            <th>Units</th>
+            <th>Vacant?</th>
+            <th>Type</th>
+            <th>Unit Mix</th>
+          </tr>
+        </thead>
+        <tbody id="rentRollBody"></tbody>
+      </table>
+      <div class="summary-bar">
+        <span>Total Units: <strong>661</strong></span>
+        <span>Properties with Vacancy: <strong>12</strong></span>
+        <span>Fully Occupied (confirmed): <strong>Morgan's Walk · Nineteen-24 · The Haven</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= ACTIVITY LOG TAB ======= -->
+  <div class="tab-content" id="tab-activity">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Activity Log</div>
+        <div class="section-sub">All changes and entries across your portfolio</div>
+      </div>
+      <button class="btn btn-outline" onclick="clearActivity()">Clear Log</button>
+    </div>
+
+    <div class="properties-card">
+      <div class="activity-list" id="activityList">
+        <div class="empty-state">
+          <div class="empty-icon">🗒</div>
+          <div class="empty-title">No activity yet</div>
+          <div class="empty-sub">All changes will be recorded here</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ============================================================
+// MULTIFAMILY KPI TRACKER — Cloud Edition (Vercel KV)
+// All data syncs across your team in real time
+// ============================================================
+
+const API = '/api/data';
+
+// Shared state — loaded from server on init
+let rentEntries = [];
+let delinqEntries = [];
+let renewalEntries = [];
+let activityLog = [];
+let propertyNotes = {};
+let _loading = false;
+
+// ============================================================
+// PROPERTIES
+// ============================================================
+const PROPERTIES = [
+  { name: "Ashley Lofts", addr: "412 E Ashley St, Jacksonville, FL 32202", units: 18, vacant: true, type: "Multi-Family" },
+  { name: "Huntington Forest", addr: "10109 Old St Augustine, Jacksonville, FL 32257", units: 64, vacant: true, type: "Multi-Family" },
+  { name: "McDuff Landings", addr: "1504 McDuff Ave, Jacksonville, FL 32205", units: 12, vacant: true, type: "Multi-Family" },
+  { name: "Morgan's Walk Townhomes", addr: "9806 Morgan Marsh Ct, Jacksonville, FL 32218", units: 56, vacant: false, type: "Multi-Family" },
+  { name: "Nineteen-24", addr: "218 Church St W, Jacksonville, FL 32202", units: 11, vacant: false, type: "Multi-Family" },
+  { name: "The Grand Oaks", addr: "7201 Arlington Expy, Jacksonville, FL 32211", units: 131, vacant: true, type: "Multi-Family", trackWeekly: true },
+  { name: "The Haven at Parkside", addr: "10825 Key Haven Blvd, Jacksonville, FL 32218", units: 64, vacant: false, type: "Multi-Family" },
+  { name: "The Herschel", addr: "2775 Herschel St, Jacksonville, FL 32205", units: 20, vacant: true, type: "Multi-Family" },
+  { name: "The Villas at Jax Beach", addr: "222 16th Ave N, Jacksonville Beach, FL 32250", units: 87, vacant: true, type: "Multi-Family" },
+  { name: "The Villas at Willowbranch", addr: "1320 Willow Branch Ave, Jacksonville, FL 32205", units: 9, vacant: true, type: "Multi-Family" },
+  { name: "Tidewater at Atlantic Beach", addr: "2768 Jimmy Buffett Mem Hwy, Jacksonville, FL 32233", units: 120, vacant: true, type: "Multi-Family", trackWeekly: true },
+  { name: "Vernon Terrace", addr: "2749 Vernon Terrace, Jacksonville, FL 32205", units: 27, vacant: true, type: "Multi-Family" },
+  { name: "Verus Square", addr: "5032 Shirley Street, Jacksonville, FL 32210", units: 10, vacant: true, type: "Multi-Family" },
+  { name: "Yellow Pine Townhomes", addr: "2854 Yellow Pine Ct, Jacksonville, FL 32277", units: 32, vacant: true, type: "Multi-Family" },
+];
+
+// ============================================================
+// API HELPERS
+// ============================================================
+async function apiGet(type) {
+  const res = await fetch(`${API}?type=${type}`);
+  const json = await res.json();
+  return json.data;
+}
+
+async function apiPost(type, body) {
+  const res = await fetch(`${API}?type=${type}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const json = await res.json();
+  return json.data;
+}
+
+async function apiPut(type, id, updates) {
+  const res = await fetch(`${API}?type=${type}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, updates })
+  });
+  const json = await res.json();
+  return json.data;
+}
+
+async function apiDelete(type, id) {
+  const res = await fetch(`${API}?type=${type}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id })
+  });
+  const json = await res.json();
+  return json.data;
+}
+
+// ============================================================
+// INIT — load all data from cloud
+// ============================================================
+window.onload = async () => {
+  showLoadingState();
+  document.getElementById('lastUpdated').textContent = 'Loading…';
+
+  try {
+    const [rc, dq, rn, notes, log] = await Promise.all([
+      apiGet('rent'),
+      apiGet('delinq'),
+      apiGet('renewals'),
+      apiGet('notes'),
+      apiGet('activity'),
+    ]);
+    rentEntries = rc || [];
+    delinqEntries = dq || [];
+    renewalEntries = rn || [];
+    propertyNotes = notes || {};
+    activityLog = log || [];
+  } catch (e) {
+    console.warn('API unavailable, using local fallback:', e);
+    // Graceful fallback to localStorage if API not yet connected
+    rentEntries = JSON.parse(localStorage.getItem('rc_entries') || '[]');
+    delinqEntries = JSON.parse(localStorage.getItem('dq_entries') || '[]');
+    renewalEntries = JSON.parse(localStorage.getItem('rn_entries') || '[]');
+    propertyNotes = JSON.parse(localStorage.getItem('prop_notes') || '{}');
+    activityLog = JSON.parse(localStorage.getItem('activity_log') || '[]');
+    showToast('⚠️ Running in offline mode — connect Vercel KV to sync team data', 'amber');
+  }
+
+  document.getElementById('lastUpdated').textContent =
+    'Last updated: ' + new Date().toLocaleString('en-US', {month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'});
+
+  hideLoadingState();
+  renderPropertyTable(PROPERTIES);
+  renderPortfolioChart();
+  renderRentRoll(PROPERTIES);
+  updateKPIs();
+  updateCounts();
+  renderActivityLog();
+};
+
+// ============================================================
+// LOADING / TOAST
+// ============================================================
+function showLoadingState() {
+  document.getElementById('kpiCollection').textContent = '…';
+  document.getElementById('kpiOccupancy').textContent = '…';
+  document.getElementById('kpiDelinq').textContent = '…';
+  document.getElementById('kpiRenewal').textContent = '…';
+  document.getElementById('kpiUnits').textContent = '…';
+}
+
+function hideLoadingState() {}
+
+function showToast(msg, type = 'blue') {
+  const colors = { blue: '#3b82f6', green: '#22c55e', amber: '#f59e0b', red: '#ef4444' };
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:${colors[type]}; color:white; padding:10px 20px; border-radius:10px;
+    font-size:13px; font-family:'DM Sans',sans-serif; z-index:999;
+    box-shadow:0 4px 20px rgba(0,0,0,0.2); animation:fadeIn 0.2s ease;
+    max-width:90vw; text-align:center;
+  `;
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'rent') renderRentEntries();
+  if (id === 'delinquency') renderDelinqEntries();
+  if (id === 'renewals') renderRenewalEntries();
+  if (id === 'activity') renderActivityLog();
+}
+
+// ============================================================
+// PROPERTY TABLE
+// ============================================================
+function renderPropertyTable(props) {
+  const tbody = document.getElementById('propertyTableBody');
+  tbody.innerHTML = '';
+  props.forEach(p => {
+    const collEntry = rentEntries.filter(e => e.property === p.name);
+    const collRate = collEntry.length
+      ? Math.round((collEntry.reduce((s,e)=>s+parseFloat(e.collected||0),0) /
+          collEntry.reduce((s,e)=>s+parseFloat(e.charges||1),0))*100) + '%'
+      : '—';
+    const delinq = delinqEntries.filter(e => e.property === p.name && e.status !== 'Resolved');
+    const delinqAmt = delinq.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+    const propNotes = propertyNotes[p.name] || [];
+    const noteCount = propNotes.length;
+    const safeKey = p.name.replace(/[^a-zA-Z0-9]/g,'_');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div class="prop-name">${p.name} ${p.trackWeekly ? '<span class="badge-weekly">📅 Weekly</span>' : ''}</div>
+        <div class="prop-addr">${p.addr}</div>
+        <button class="notes-toggle" onclick="toggleNotes('${safeKey}')">
+          <span id="notesArrow_${safeKey}">▶</span> Notes ${noteCount > 0 ? `(${noteCount})` : ''}
+        </button>
+        <div class="notes-panel" id="notesPanel_${safeKey}">
+          <div id="notesList_${safeKey}">${renderNotesList(p.name)}</div>
+          <div class="notes-input-row">
+            <input type="text" id="noteInput_${safeKey}" placeholder="Add a note…"
+              onkeydown="if(event.key==='Enter') addNote('${p.name}','${safeKey}')">
+            <button onclick="addNote('${p.name}','${safeKey}')">+ Add</button>
+          </div>
+        </div>
+      </td>
+      <td><span class="units-pill">${p.units ?? 'TBD'}</span></td>
+      <td>${p.vacant
+        ? '<span class="badge badge-amber">Vacant Units</span>'
+        : '<span class="badge badge-gray">None Listed</span>'}</td>
+      <td><span class="badge badge-blue">${p.type}</span></td>
+      <td>${collRate === '—'
+        ? '<span style="color:var(--gray-400);font-size:12px;">No data</span>'
+        : `<span class="badge ${parseInt(collRate)>=95?'badge-green':parseInt(collRate)>=80?'badge-amber':'badge-red'}">${collRate}</span>`}</td>
+      <td>${delinqAmt > 0
+        ? `<span class="badge badge-red">$${delinqAmt.toLocaleString()}</span>`
+        : '<span style="color:var(--gray-400);font-size:12px;">$0</span>'}</td>
+      <td><span class="badge badge-green">● Active</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterTable(q) {
+  const filtered = PROPERTIES.filter(p =>
+    p.name.toLowerCase().includes(q.toLowerCase()) ||
+    p.addr.toLowerCase().includes(q.toLowerCase())
+  );
+  renderPropertyTable(filtered);
+}
+
+// ============================================================
+// NOTES
+// ============================================================
+function renderNotesList(propName) {
+  const notes = propertyNotes[propName] || [];
+  if (!notes.length) return '<div style="font-size:12px;color:var(--gray-400);padding:4px 0;">No notes yet.</div>';
+  return notes.slice().reverse().map(n => `
+    <div class="notes-entry">
+      <div style="flex:1;">${n.text}</div>
+      <div class="notes-timestamp">${n.time}${n.author ? ' · ' + n.author : ''}</div>
+    </div>`).join('');
+}
+
+function toggleNotes(safeKey) {
+  const panel = document.getElementById('notesPanel_' + safeKey);
+  const arrow = document.getElementById('notesArrow_' + safeKey);
+  const isOpen = panel.classList.toggle('open');
+  arrow.textContent = isOpen ? '▼' : '▶';
+}
+
+async function addNote(propName, safeKey) {
+  const input = document.getElementById('noteInput_' + safeKey);
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  try {
+    propertyNotes = await apiPost('notes', { property: propName, text });
+  } catch {
+    if (!propertyNotes[propName]) propertyNotes[propName] = [];
+    propertyNotes[propName].push({ text, time: new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}) });
+    localStorage.setItem('prop_notes', JSON.stringify(propertyNotes));
+  }
+  document.getElementById('notesList_' + safeKey).innerHTML = renderNotesList(propName);
+  await logActivity('blue', `Note added to ${propName}: "${text.substring(0,50)}${text.length>50?'…':''}"`);
+}
+
+// ============================================================
+// PORTFOLIO CHART
+// ============================================================
+function renderPortfolioChart() {
+  const chart = document.getElementById('portfolioChart');
+  const labels = document.getElementById('portfolioLabels');
+  const maxUnits = Math.max(...PROPERTIES.map(p => p.units || 0));
+  chart.innerHTML = '';
+  labels.innerHTML = '';
+  PROPERTIES.forEach(p => {
+    const h = p.units ? Math.max(8, Math.round((p.units / maxUnits) * 72)) : 8;
+    const bar = document.createElement('div');
+    bar.className = 'mini-bar';
+    bar.style.height = h + 'px';
+    bar.title = `${p.name}: ${p.units ?? 'TBD'} units`;
+    chart.appendChild(bar);
+    const lbl = document.createElement('div');
+    lbl.style.cssText = 'font-size:9px;color:var(--gray-400);text-align:center;flex:1;min-width:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60px;';
+    lbl.textContent = p.name.split(' ')[0];
+    lbl.title = p.name;
+    labels.appendChild(lbl);
+  });
+}
+
+// ============================================================
+// RENT ROLL
+// ============================================================
+function renderRentRoll(props) {
+  const tbody = document.getElementById('rentRollBody');
+  tbody.innerHTML = '';
+  props.forEach(p => {
+    const collEntries = rentEntries.filter(e => e.property === p.name);
+    let pct = null;
+    if (collEntries.length) {
+      const totalC = collEntries.reduce((s,e)=>s+parseFloat(e.charges||0),0);
+      const totalP = collEntries.reduce((s,e)=>s+parseFloat(e.collected||0),0);
+      pct = totalC > 0 ? Math.round((totalP/totalC)*100) : null;
+    }
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-name', p.name.toLowerCase());
+    tr.innerHTML = `
+      <td><div class="prop-name">${p.name}</div></td>
+      <td style="font-size:12px;color:var(--gray-600);">${p.addr}</td>
+      <td><span class="units-pill">${p.units ?? 'TBD'}</span></td>
+      <td>${p.vacant ? '<span class="badge badge-amber">Yes</span>' : '<span class="badge badge-gray">No</span>'}</td>
+      <td><span class="badge badge-blue">Multi-Family</span></td>
+      <td>
+        ${pct !== null
+          ? `<div class="rr-progress"><div class="progress-bar"><div class="progress-fill ${pct>=95?'green':pct<80?'red':'amber'}" style="width:${pct}%"></div></div><span style="font-size:11px;color:var(--gray-600);min-width:32px;">${pct}%</span></div>`
+          : '<span style="color:var(--gray-400);font-size:12px;">No data yet</span>'}
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterRentRoll(q) {
+  document.querySelectorAll('#rentRollBody tr').forEach(tr => {
+    const name = tr.getAttribute('data-name') || '';
+    tr.style.display = name.includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ============================================================
+// KPIs
+// ============================================================
+function updateKPIs() {
+  const totalUnits = PROPERTIES.reduce((s,p) => s + (p.units||0), 0);
+  document.getElementById('kpiUnits').textContent = totalUnits.toLocaleString();
+
+  const totalCharged = rentEntries.reduce((s,e)=>s+parseFloat(e.charges||0),0);
+  const totalCollected = rentEntries.reduce((s,e)=>s+parseFloat(e.collected||0),0);
+  if (totalCharged > 0) {
+    const rate = Math.round((totalCollected/totalCharged)*100);
+    document.getElementById('kpiCollection').textContent = rate + '%';
+    document.getElementById('kpiCollectionSub').textContent =
+      `$${totalCollected.toLocaleString()} of $${totalCharged.toLocaleString()}`;
+  } else {
+    document.getElementById('kpiCollection').textContent = '—';
+    document.getElementById('kpiCollectionSub').textContent = 'No collection data yet';
+  }
+
+  const activeDelinq = delinqEntries.filter(e => e.status !== 'Resolved');
+  const delinqTotal = activeDelinq.reduce((s,e)=>s+parseFloat(e.amount||0),0);
+  document.getElementById('kpiDelinq').textContent = '$' + delinqTotal.toLocaleString();
+  document.getElementById('kpiDelinqSub').textContent =
+    `${activeDelinq.length} active delinquenc${activeDelinq.length===1?'y':'ies'}`;
+
+  const renewed = renewalEntries.filter(e=>e.decision==='Renewing').length;
+  const total = renewalEntries.length;
+  if (total > 0) {
+    const rate = Math.round((renewed/total)*100);
+    document.getElementById('kpiRenewal').textContent = rate + '%';
+    document.getElementById('kpiRenewalSub').textContent = `${renewed} of ${total} renewed`;
+  } else {
+    document.getElementById('kpiRenewal').textContent = '—';
+    document.getElementById('kpiRenewalSub').textContent = 'No renewal data yet';
+  }
+}
+
+function updateCounts() {
+  const rc = rentEntries.length;
+  const dq = delinqEntries.filter(e=>e.status!=='Resolved').length;
+  const rn = renewalEntries.length;
+  const rcEl = document.getElementById('rentCount');
+  const dqEl = document.getElementById('delinqCount');
+  const rnEl = document.getElementById('renewCount');
+  rcEl.textContent = rc; rcEl.className = 'tab-count ' + (rc>0?'green':'zero');
+  dqEl.textContent = dq; dqEl.className = 'tab-count ' + (dq>0?'':'zero');
+  rnEl.textContent = rn; rnEl.className = 'tab-count ' + (rn>0?'blue':'zero');
+}
+
+// ============================================================
+// RENT COLLECTION
+// ============================================================
+function showRentForm() {
+  const w = document.getElementById('rentFormWrapper');
+  w.style.display = w.style.display==='none'?'grid':'none';
+}
+
+async function saveRentEntry() {
+  const prop = document.getElementById('rcProperty').value;
+  const month = document.getElementById('rcMonth').value;
+  const charges = document.getElementById('rcCharges').value;
+  const collected = document.getElementById('rcCollected').value;
+  const unitsPaying = document.getElementById('rcUnitsPaying').value;
+  const notes = document.getElementById('rcNotes').value;
+  if (!prop || !month || !charges) { alert('Please fill in Property, Month, and Total Charges.'); return; }
+
+  const btn = event.target;
+  btn.textContent = 'Saving…'; btn.disabled = true;
+
+  try {
+    rentEntries = await apiPost('rent', { property: prop, month, charges, collected, unitsPaying, notes });
+    await logActivity('green', `Rent collection logged for ${prop} (${month})`);
+    showToast(`✅ Saved rent collection for ${prop}`, 'green');
+  } catch {
+    const entry = { id: Date.now(), property: prop, month, charges, collected, unitsPaying, notes };
+    rentEntries.push(entry);
+    localStorage.setItem('rc_entries', JSON.stringify(rentEntries));
+  }
+  btn.textContent = 'Save Entry'; btn.disabled = false;
+  document.getElementById('rentFormWrapper').style.display='none';
+  renderRentEntries();
+  renderPropertyTable(PROPERTIES);
+  renderRentRoll(PROPERTIES);
+  updateKPIs();
+  updateCounts();
+}
+
+function renderRentEntries() {
+  const container = document.getElementById('rentEntriesContainer');
+  if (!rentEntries.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">💰</div><div class="empty-title">No rent entries yet</div><div class="empty-sub">Click "+ Add Entry" to log your first collection</div></div>`;
+    return;
+  }
+  container.innerHTML = `
+    <table>
+      <thead><tr><th>Property</th><th>Month</th><th>Total Charges</th><th>Collected</th><th>Rate</th><th>Units Paying</th><th>Notes</th><th></th></tr></thead>
+      <tbody>${rentEntries.slice().reverse().map(e => {
+        const rate = parseFloat(e.charges||0) > 0 ? Math.round((parseFloat(e.collected||0)/parseFloat(e.charges))*100) : 0;
+        return `<tr>
+          <td><span class="prop-name">${e.property}</span></td>
+          <td>${e.month}</td>
+          <td>$${parseFloat(e.charges||0).toLocaleString()}</td>
+          <td>$${parseFloat(e.collected||0).toLocaleString()}</td>
+          <td><span class="badge ${rate>=95?'badge-green':rate>=80?'badge-amber':'badge-red'}">${rate}%</span></td>
+          <td>${e.unitsPaying||'—'}</td>
+          <td style="color:var(--gray-600);font-size:12px;">${e.notes||'—'}</td>
+          <td><button class="btn btn-outline" style="padding:4px 10px;font-size:11px;" onclick="deleteRent(${e.id})">Remove</button></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+}
+
+async function deleteRent(id) {
+  try { rentEntries = await apiDelete('rent', id); } catch { rentEntries = rentEntries.filter(e=>e.id!==id); }
+  renderRentEntries(); updateKPIs(); updateCounts(); renderRentRoll(PROPERTIES);
+}
+
+// ============================================================
+// DELINQUENCY
+// ============================================================
+function showDelinqForm() {
+  const w = document.getElementById('delinqFormWrapper');
+  w.style.display = w.style.display==='none'?'block':'none';
+}
+
+async function saveDelinqEntry() {
+  const prop = document.getElementById('dqProperty').value;
+  const unit = document.getElementById('dqUnit').value;
+  const resident = document.getElementById('dqResident').value;
+  const amount = document.getElementById('dqAmount').value;
+  const days = document.getElementById('dqDays').value;
+  const status = document.getElementById('dqStatus').value;
+  if (!prop || !amount) { alert('Please fill in Property and Amount.'); return; }
+
+  const btn = event.target; btn.textContent = 'Saving…'; btn.disabled = true;
+  try {
+    delinqEntries = await apiPost('delinq', { property: prop, unit, resident, amount, days, status });
+    await logActivity('red', `Delinquency: ${resident||'Resident'} at ${prop} — $${parseFloat(amount).toLocaleString()}`);
+    showToast(`⚠️ Delinquency logged for ${prop}`, 'amber');
+  } catch {
+    delinqEntries.push({ id: Date.now(), property: prop, unit, resident, amount, days, status });
+    localStorage.setItem('dq_entries', JSON.stringify(delinqEntries));
+  }
+  btn.textContent = 'Save'; btn.disabled = false;
+  document.getElementById('delinqFormWrapper').style.display='none';
+  renderDelinqEntries(); updateKPIs(); updateCounts(); renderPropertyTable(PROPERTIES);
+}
+
+function renderDelinqEntries() {
+  const container = document.getElementById('delinqContainer');
+  if (!delinqEntries.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">No delinquencies logged</div><div class="empty-sub">Great news! Add records above if any arise.</div></div>`;
+    return;
+  }
+  container.innerHTML = `
+    <table>
+      <thead><tr><th>Property</th><th>Unit</th><th>Resident</th><th>Days Past Due</th><th>Amount Owed</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>${delinqEntries.slice().reverse().map(e => `<tr>
+        <td><span class="prop-name">${e.property}</span></td>
+        <td>${e.unit||'—'}</td>
+        <td>${e.resident||'—'}</td>
+        <td>${e.days||'—'}</td>
+        <td style="color:var(--red);font-weight:600;">$${parseFloat(e.amount||0).toLocaleString()}</td>
+        <td><span class="badge ${e.status==='Resolved'?'badge-green':e.status==='Eviction Filed'?'badge-red':'badge-amber'}">${e.status}</span></td>
+        <td>
+          <select onchange="updateDelinqStatus(${e.id}, this.value)" style="font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--gray-200);">
+            <option value="">Update…</option>
+            <option>Notice Sent</option><option>Payment Plan</option><option>Eviction Filed</option><option>Court Date Set</option><option>Resolved</option>
+          </select>
+        </td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+}
+
+async function updateDelinqStatus(id, status) {
+  if (!status) return;
+  try {
+    delinqEntries = await apiPut('delinq', id, { status });
+    await logActivity('amber', `Delinquency #${id} status → "${status}"`);
+    showToast(`Updated status to ${status}`, 'blue');
+  } catch {
+    delinqEntries = delinqEntries.map(e => e.id===id ? {...e, status} : e);
+  }
+  renderDelinqEntries(); updateKPIs(); updateCounts();
+}
+
+// ============================================================
+// RENEWALS
+// ============================================================
+function showRenewalForm() {
+  const w = document.getElementById('renewalFormWrapper');
+  w.style.display = w.style.display==='none'?'block':'none';
+}
+
+async function saveRenewal() {
+  const prop = document.getElementById('rnProperty').value;
+  const unit = document.getElementById('rnUnit').value;
+  const resident = document.getElementById('rnResident').value;
+  const expiry = document.getElementById('rnExpiry').value;
+  const rent = document.getElementById('rnCurrentRent').value;
+  const decision = document.getElementById('rnDecision').value;
+  if (!prop) { alert('Please select a property.'); return; }
+
+  const btn = event.target; btn.textContent = 'Saving…'; btn.disabled = true;
+  try {
+    renewalEntries = await apiPost('renewals', { property: prop, unit, resident, expiry, rent, decision });
+    await logActivity('blue', `Renewal: ${resident||'Resident'} at ${prop} — ${decision}`);
+    showToast(`🔄 Renewal logged for ${prop}`, 'blue');
+  } catch {
+    renewalEntries.push({ id: Date.now(), property: prop, unit, resident, expiry, rent, decision });
+    localStorage.setItem('rn_entries', JSON.stringify(renewalEntries));
+  }
+  btn.textContent = 'Save'; btn.disabled = false;
+  document.getElementById('renewalFormWrapper').style.display='none';
+  renderRenewalEntries(); updateKPIs(); updateCounts();
+}
+
+function renderRenewalEntries() {
+  const container = document.getElementById('renewalContainer');
+  if (!renewalEntries.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔄</div><div class="empty-title">No renewals tracked yet</div><div class="empty-sub">Add renewal records to start tracking lease decisions</div></div>`;
+    return;
+  }
+  // Sort: soonest expiry first
+  const sorted = [...renewalEntries].sort((a,b) => {
+    if (!a.expiry) return 1; if (!b.expiry) return -1;
+    return new Date(a.expiry) - new Date(b.expiry);
+  });
+  const today = new Date();
+  container.innerHTML = `
+    <table>
+      <thead><tr><th>Property</th><th>Unit</th><th>Resident</th><th>Expiry</th><th>Current Rent</th><th>Decision</th><th></th></tr></thead>
+      <tbody>${sorted.map(e => {
+        const daysLeft = e.expiry ? Math.round((new Date(e.expiry)-today)/(1000*60*60*24)) : null;
+        const urgency = daysLeft !== null ? (daysLeft < 30 ? 'badge-red' : daysLeft < 60 ? 'badge-amber' : 'badge-gray') : 'badge-gray';
+        return `<tr>
+          <td><span class="prop-name">${e.property}</span></td>
+          <td>${e.unit||'—'}</td>
+          <td>${e.resident||'—'}</td>
+          <td>
+            ${e.expiry ? `<span class="badge ${urgency}">${e.expiry}${daysLeft!==null?` (${daysLeft}d)`:''}` : '—'}
+          </td>
+          <td>${e.rent?'$'+parseFloat(e.rent).toLocaleString():'—'}</td>
+          <td><span class="badge ${e.decision==='Renewing'?'badge-green':e.decision==='Not Renewing'||e.decision==='Notice to Vacate'?'badge-red':'badge-amber'}">${e.decision}</span></td>
+          <td><button class="btn btn-outline" style="padding:4px 10px;font-size:11px;" onclick="deleteRenewal(${e.id})">Remove</button></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+}
+
+async function deleteRenewal(id) {
+  try { renewalEntries = await apiDelete('renewals', id); } catch { renewalEntries = renewalEntries.filter(e=>e.id!==id); }
+  renderRenewalEntries(); updateKPIs(); updateCounts();
+}
+
+// ============================================================
+// ACTIVITY LOG
+// ============================================================
+async function logActivity(color, text) {
+  const entry = {
+    color, text,
+    time: new Date().toLocaleString('en-US', {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+  };
+  try {
+    activityLog = await apiPost('activity', entry);
+  } catch {
+    activityLog.unshift(entry);
+    if (activityLog.length > 50) activityLog.pop();
+    localStorage.setItem('activity_log', JSON.stringify(activityLog));
+  }
+  // Refresh activity tab if open
+  const actTab = document.getElementById('tab-activity');
+  if (actTab && actTab.classList.contains('active')) renderActivityLog();
+}
+
+function renderActivityLog() {
+  const list = document.getElementById('activityList');
+  if (!activityLog.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🗒</div><div class="empty-title">No activity yet</div><div class="empty-sub">All changes will be recorded here automatically</div></div>`;
+    return;
+  }
+  list.innerHTML = activityLog.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot ${a.color}"></div>
+      <div>
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-time">${a.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+async function clearActivity() {
+  if (!confirm('Clear the activity log for everyone?')) return;
+  try {
+    await fetch(`${API}?type=activity`, {
+      method:'DELETE', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ id: '__all__' })
+    });
+    activityLog = [];
+  } catch { activityLog = []; }
+  renderActivityLog();
+}
+
+// ============================================================
+// GLOBAL FILTER
+// ============================================================
+function applyGlobalFilter() {
+  const val = document.getElementById('globalPropertyFilter').value;
+  if (val === 'all') {
+    renderPropertyTable(PROPERTIES);
+    document.getElementById('overviewSub').textContent = 'Showing all 14 properties • 661 total units • Jacksonville, FL Metro';
+  } else {
+    renderPropertyTable(PROPERTIES.filter(p => p.name === val));
+    document.getElementById('overviewSub').textContent = `Showing: ${val}`;
+  }
+}
+
+// ============================================================
+// EXPORT — AppFolio Compatible
+// ============================================================
+function exportData() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'exportModal';
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="modal-title">Export Portfolio Data</div>
+      <div class="modal-sub">AppFolio-compatible CSV exports or full JSON backup.</div>
+      <div class="export-option" onclick="exportCSV_RentCollection(); closeExportModal()">
+        <div class="export-icon">📊</div>
+        <div><div class="export-label">Rent Collection CSV</div><div class="export-desc">Property · Month · Charges · Collected · Rate</div></div>
+      </div>
+      <div class="export-option" onclick="exportCSV_Delinquencies(); closeExportModal()">
+        <div class="export-icon">⚠️</div>
+        <div><div class="export-label">Delinquencies CSV</div><div class="export-desc">Property · Unit · Resident · Amount · Status</div></div>
+      </div>
+      <div class="export-option" onclick="exportCSV_Renewals(); closeExportModal()">
+        <div class="export-icon">🔄</div>
+        <div><div class="export-label">Renewals CSV</div><div class="export-desc">Expiration tracking · Days remaining · Decision</div></div>
+      </div>
+      <div class="export-option" onclick="exportCSV_RentRoll(); closeExportModal()">
+        <div class="export-icon">📋</div>
+        <div><div class="export-label">Rent Roll CSV</div><div class="export-desc">Full property inventory · Units · Vacancy · Type</div></div>
+      </div>
+      <div class="export-option" onclick="exportJSON(); closeExportModal()">
+        <div class="export-icon">🗂</div>
+        <div><div class="export-label">Full JSON Backup</div><div class="export-desc">All data — for backup or custom integrations</div></div>
+      </div>
+      <button class="modal-close" onclick="closeExportModal()">Cancel</button>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+function closeExportModal() {
+  const m = document.getElementById('exportModal');
+  if (m) m.remove();
+}
+
+function downloadCSV(filename, rows) {
+  const csv = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  logActivity('blue', `Exported: ${filename}`);
+  showToast(`📥 Downloaded ${filename}`, 'blue');
+}
+
+function exportCSV_RentCollection() {
+  const rows = [['Property','Address','Month','Total Charges','Amount Collected','Collection Rate %','Units Paying','Notes']];
+  rentEntries.forEach(e => {
+    const prop = PROPERTIES.find(p=>p.name===e.property);
+    const rate = parseFloat(e.charges||0)>0 ? Math.round((parseFloat(e.collected||0)/parseFloat(e.charges))*100) : 0;
+    rows.push([e.property, prop?.addr||'', e.month, e.charges, e.collected||0, rate, e.unitsPaying||'', e.notes||'']);
+  });
+  if (rows.length===1) rows.push(['No data','','','','','','','']);
+  downloadCSV('appfolio-rent-collection.csv', rows);
+}
+
+function exportCSV_Delinquencies() {
+  const rows = [['Property','Address','Unit','Resident Name','Amount Owed','Days Past Due','Status','Date Logged']];
+  delinqEntries.forEach(e => {
+    const prop = PROPERTIES.find(p=>p.name===e.property);
+    rows.push([e.property, prop?.addr||'', e.unit||'', e.resident||'', e.amount||0, e.days||'', e.status, e.createdAt ? new Date(e.createdAt).toLocaleDateString() : '']);
+  });
+  if (rows.length===1) rows.push(['No data','','','','','','','']);
+  downloadCSV('appfolio-delinquencies.csv', rows);
+}
+
+function exportCSV_Renewals() {
+  const rows = [['Property','Address','Unit','Resident','Lease Expiration','Days Until Expiry','Current Rent','Decision']];
+  const today = new Date();
+  renewalEntries.forEach(e => {
+    const prop = PROPERTIES.find(p=>p.name===e.property);
+    const daysLeft = e.expiry ? Math.round((new Date(e.expiry)-today)/(1000*60*60*24)) : '';
+    rows.push([e.property, prop?.addr||'', e.unit||'', e.resident||'', e.expiry||'', daysLeft, e.rent||'', e.decision]);
+  });
+  if (rows.length===1) rows.push(['No data','','','','','','','']);
+  downloadCSV('appfolio-renewals.csv', rows);
+}
+
+function exportCSV_RentRoll() {
+  const rows = [['Property Name','Address','Total Units','Vacancy Reported','Type','Tracking Frequency','Notes Count']];
+  PROPERTIES.forEach(p => {
+    rows.push([p.name, p.addr, p.units??'TBD', p.vacant?'Yes':'No', p.type, p.trackWeekly?'Weekly':'Monthly', (propertyNotes[p.name]||[]).length]);
+  });
+  downloadCSV('appfolio-rent-roll.csv', rows);
+}
+
+function exportJSON() {
+  const data = {
+    exportedAt: new Date().toISOString(),
+    portfolioSummary: { totalProperties: PROPERTIES.length, totalUnits: PROPERTIES.reduce((s,p)=>s+(p.units||0),0) },
+    properties: PROPERTIES, rentEntries, delinqEntries, renewalEntries, propertyNotes, activityLog
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'multifamily-kpi-full-backup.json';
+  a.click();
+  logActivity('blue', 'Full JSON backup exported');
+  showToast('📥 Full backup downloaded', 'blue');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "multifamily-kpi-tracker",
+  "version": "1.0.0",
+  "description": "Multifamily portfolio KPI tracker — Jacksonville, FL",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "@vercel/kv": "^1.0.1"
+  }
+}
